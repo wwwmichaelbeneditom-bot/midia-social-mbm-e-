@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nexus Social Pro</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: rgba(20, 26, 38, 0.86);
+      --surface-2: #121826;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #06b6d4;
+      --online: #22c55e;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 80% 0%, #1d1b4b, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(7, 10, 16, 0.86);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand {
+      font-size: 1.2rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hdr-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); cursor: pointer; display: grid; place-items: center;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 12px; }
+    .view { display: none; animation: fade .18s ease; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+      backdrop-filter: blur(12px);
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none; border-radius: 999px;
+      padding: 9px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 7px 12px; font-size: 0.8rem; cursor: pointer;
+    }
+
+    /* Stories */
+    .stories { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .stories::-webkit-scrollbar { display: none; }
+    .story { flex: 0 0 auto; width: 68px; text-align: center; font-size: 0.72rem; color: var(--muted); cursor: pointer; }
+    .ring { width: 60px; height: 60px; margin: 0 auto 5px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); position: relative; }
+    .avatar { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #263044; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .dot { position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--online); border: 2px solid var(--bg); }
+
+    /* Composer */
+    textarea, input[type="text"], input[type="url"] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 10px 12px; outline: none; font-size: 0.9rem;
+    }
+    textarea { min-height: 62px; resize: none; background: transparent; border: none; padding: 0; }
+    .media-preview { margin-top: 10px; border-radius: 14px; overflow: hidden; max-height: 300px; border: 1px solid var(--border); }
+    .media-preview img, .media-preview video { width: 100%; display: block; max-height: 300px; object-fit: cover; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+    /* Reactions & Comments */
+    .reactions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer;
+    }
+    .pill.active { border-color: var(--accent-2); background: rgba(6, 182, 212, 0.16); }
+    .comments { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: none; }
+    .comments.open { display: block; }
+    .comment-item { font-size: 0.82rem; padding: 6px 8px; border-radius: 10px; background: var(--surface-2); margin-bottom: 6px; }
+
+    /* Chats */
+    .chat-row { display: flex; gap: 12px; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .chat-row:last-child { border-bottom: none; }
+    .chat-box { display: flex; flex-direction: column; height: calc(100vh - 156px); }
+    .msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+    .bubble { max-width: 80%; padding: 10px 13px; border-radius: 16px; font-size: 0.9rem; line-height: 1.38; position: relative; }
+    .bubble.in { background: var(--surface-2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble.out { background: var(--accent); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .reply-tag { font-size: 0.72rem; opacity: 0.8; border-left: 2px solid var(--accent-2); padding-left: 6px; margin-bottom: 4px; }
+    .meta-msg { font-size: 0.68rem; opacity: 0.75; text-align: right; margin-top: 3px; }
+    .typing { font-size: 0.76rem; color: var(--accent-2); min-height: 18px; padding: 2px 4px; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; place-items: center; z-index: 50; padding: 16px; }
+    .modal.open { display: grid; }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: rgba(7, 10, 16, 0.94); backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 30;
+    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--accent-2); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Nexus Pro</div>
+  <div class="hdr-actions">
+    <button class="icon-btn" onclick="openSearch()" title="Buscar">🔍</button>
+    <button class="icon-btn" onclick="openStoryModal()" title="Novo Story">✨</button>
+  </div>
+</header>
+
+<main>
+  <!-- FEED -->
+  <section id="view-feed" class="view active">
+    <div class="stories" id="storiesBar"></div>
+
+    <div class="card">
+      <textarea id="postText" placeholder="Compartilhe uma ideia, música ou novidade..."></textarea>
+      <div id="mediaBox" class="media-preview" style="display:none;"></div>
+      <div class="row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="addMediaPrompt('img')">🖼️ Imagem/Cloudinary</button>
+          <button class="btn-ghost" onclick="addMediaPrompt('vid')">🎬 Vídeo</button>
+        </div>
+        <button class="btn" onclick="publishPost()">Publicar</button>
+      </div>
+    </div>
+
+    <div id="feedList"></div>
+  </section>
+
+  <!-- EXPLORAR -->
+  <section id="view-explore" class="view">
+    <div class="card">
+      <h3 style="margin-bottom:8px;">Comunidades em Alta</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="pill">#AmapianoMoz</span>
+        <span class="pill">#CriadoresMobile</span>
+        <span class="pill">#QuickMarket</span>
+        <span class="pill">#AudioTech</span>
+      </div>
+    </div>
+    <div id="exploreList"></div>
+  </section>
+
+  <!-- CHATS -->
+  <section id="view-chats" class="view">
+    <div class="card" style="padding:4px;" id="chatList"></div>
+  </section>
+
+  <!-- SALA -->
+  <section id="view-room" class="view">
+    <div class="chat-box">
+      <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <button class="icon-btn" onclick="switchTab('chats')">←</button>
+        <div>
+          <div id="roomTitle" style="font-weight:700;"></div>
+          <div style="font-size:0.74rem;color:var(--online);">● Online • Criptografia Nexus</div>
+        </div>
+      </div>
+      <div class="msgs" id="roomMsgs"></div>
+      <div class="typing" id="typingIndicator"></div>
+      <div id="replyBanner" style="display:none;font-size:0.78rem;background:var(--surface-2);padding:6px 10px;border-radius:10px;margin-bottom:6px;"></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="icon-btn" id="recBtn" onclick="toggleRecord()" title="Áudio">🎙️</button>
+        <input type="text" id="msgInput" placeholder="Mensagem..." oninput="showTyping()" onkeydown="if(event.key==='Enter')sendTextMsg()" />
+        <button class="btn" onclick="sendTextMsg()">Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFIL -->
+  <section id="view-profile" class="view">
+    <div class="card" style="text-align:center;">
+      <div class="avatar" style="width:82px;height:82px;margin:0 auto 10px;background:linear-gradient(135deg,#6366f1,#06b6d4);font-size:1.8rem;" id="profileAvatar">M</div>
+      <h2 id="profileName">Michael Mambo</h2>
+      <p id="profileBio" style="color:var(--muted);font-size:0.85rem;margin:6px 0 12px;">Criador digital • Música & Apps</p>
+      <button class="btn-ghost" onclick="editProfile()">Editar Perfil</button>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL STORY -->
+<div class="modal" id="storyModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="card" style="width:100%;max-width:420px;">
+    <h3 style="margin-bottom:8px;">Novo Story</h3>
+    <input type="text" id="storyText" placeholder="Texto do Story..." style="margin-bottom:8px;" />
+    <input type="url" id="storyImg" placeholder="URL de imagem opcional..." style="margin-bottom:10px;" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-ghost" onclick="closeStoryModal()">Cancelar</button>
+      <button class="btn" onclick="saveStory()">Publicar</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" id="nav-feed" onclick="switchTab('feed')"><span>🏠</span>Feed</button>
+  <button class="nav-btn" id="nav-explore" onclick="switchTab('explore')"><span>⚡</span>Explorar</button>
+  <button class="nav-btn" id="nav-chats" onclick="switchTab('chats')"><span>💬</span>Chats</button>
+  <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span>Perfil</button>
+</nav>
+
+<script>
+  const EMOJIS = ["❤️", "🔥", "😂", "👏"];
+  const contacts = [
+    { id: "ana", name: "Ana Silva", init: "A", color: "#4f46e5", last: "Pronto para o lançamento?", time: "22:40" },
+    { id: "carlos", name: "Carlos Mendes", init: "C", color: "#0891b2", last: "Curti o novo visual.", time: "22:15" },
+    { id: "marta", name: "Marta Costa", init: "M", color: "#7c3aed", last: "Manda áudio depois!", time: "Ontem" }
+  ];
+
+  let state = JSON.parse(localStorage.getItem("nexus_pro_state")) || {
+    user: { name: "Michael Mambo", bio: "Criador digital • Música & Apps" },
+    stories: [
+      { author: "Ana", text: "Estúdio ligado hoje 🎧", img: "" },
+      { author: "Carlos", text: "Novo projeto no ar!", img: "" }
+    ],
+    posts: [
+      {
+        id: 1, author: "Ana Silva", init: "A", time: "Agora", tag: "#AudioTech",
+        text: "Nexus Pro combina feed social, reações e chat com áudio num só lugar.",
+        media: null, reactions: { "❤️": 14, "🔥": 8, "😂": 1, "👏": 5 }, myReact: null,
+        comments: [{ author: "Carlos", text: "Ficou muito fluido no celular!" }]
+      }
+    ],
+    chats: {
+      ana: [{ id: 1, dir: "in", text: "Pronto para o lançamento?", time: "22:40", status: "✓✓" }],
+      carlos: [{ id: 2, dir: "in", text: "Curti o novo visual.", time: "22:15", status: "✓✓" }],
+      marta: [{ id: 3, dir: "in", text: "Manda áudio depois!", time: "Ontem", status: "✓✓" }]
+    }
+  };
+
+  let draftMedia = null;
+  let activeContact = null;
+  let replyTo = null;
+  let recorder = null;
+  let chunks = [];
+
+  function saveState() {
+    localStorage.setItem("nexus_pro_state", JSON.stringify(state));
+  }
+
+  function esc(s = "") {
+    return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("view-" + tab).classList.add("active");
+    const n = document.getElementById("nav-" + tab);
+    if (n) n.classList.add("active");
+    if (tab === "explore") renderExplore();
+  }
+
+  function renderStories() {
+    const bar = document.getElementById("storiesBar");
+    bar.innerHTML = `
+      <div class="story" onclick="openStoryModal()">
+        <div class="ring"><div class="avatar">+</div></div>
+        <span>Seu Story</span>
+      </div>
+      ${state.stories.map(s => `
+        <div class="story" onclick="alert('${esc(s.author)}: ${esc(s.text)}')">
+          <div class="ring"><div class="avatar" style="background:#334155">${esc(s.author[0])}</div><div class="dot"></div></div>
+          <span>${esc(s.author)}</span>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  function addMediaPrompt(type) {
+    const url = prompt(type === "img" ? "Cole a URL da imagem (ex: Cloudinary):" : "Cole a URL do vídeo (.mp4):");
+    if (!url) return;
+    draftMedia = { type, url: url.trim() };
+    const box = document.getElementById("mediaBox");
+    box.style.display = "block";
+    box.innerHTML = type === "img"
+      ? `<img src="${esc(draftMedia.url)}" alt="preview" />`
+      : `<video src="${esc(draftMedia.url)}" controls playsinline></video>`;
+  }
+
+  function publishPost() {
+    const txt = document.getElementById("postText");
+    const text = txt.value.trim();
+    if (!text && !draftMedia) return;
+    state.posts.unshift({
+      id: Date.now(),
+      author: state.user.name,
+      init: state.user.name[0] || "M",
+      time: "Agora",
+      tag: "#CriadoresMobile",
+      text,
+      media: draftMedia,
+      reactions: { "❤️": 0, "🔥": 0, "😂": 0, "👏": 0 },
+      myReact: null,
+      comments: []
+    });
+    txt.value = "";
+    draftMedia = null;
+    document.getElementById("mediaBox").style.display = "none";
+    document.getElementById("mediaBox").innerHTML = "";
+    saveState();
+    renderFeed();
+  }
+
+  function reactPost(id, emoji) {
+    const p = state.posts.find(x => x.id === id);
+    if (!p) return;
+    if (p.myReact === emoji) {
+      p.reactions[emoji] = Math.max(0, p.reactions[emoji] - 1);
+      p.myReact = null;
+    } else {
+      if (p.myReact) p.reactions[p.myReact] = Math.max(0, p.reactions[p.myReact] - 1);
+      p.reactions[emoji] = (p.reactions[emoji] || 0) + 1;
+      p.myReact = emoji;
+    }
+    saveState();
+    renderFeed();
+  }
+
+  function toggleComments(id) {
+    document.getElementById("cmt-" + id).classList.toggle("open");
+  }
+
+  function addComment(id) {
+    const inp = document.getElementById("cmt-in-" + id);
+    const text = inp.value.trim();
+    if (!text) return;
+    const p = state.posts.find(x => x.id === id);
+    p.comments.push({ author: state.user.name, text });
+    inp.value = "";
+    saveState();
+    renderFeed();
+    document.getElementById("cmt-" + id).classList.add("open");
+  }
+
+  function postCardHTML(p) {
+    const mediaHTML = p.media
+      ? `<div class="media-preview">${p.media.type === "img"
+          ? `<img src="${esc(p.media.url)}" />`
+          : `<video src="${esc(p.media.url)}" controls playsinline></video>`}</div>`
+      : "";
+    return `
+      <div class="card">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <div class="avatar" style="width:38px;height:38px;background:#334155">${esc(p.init)}</div>
+          <div>
+            <div style="font-weight:700;font-size:0.92rem;">${esc(p.author)}</div>
+            <div style="font-size:0.72rem;color:var(--muted);">${esc(p.time)} • ${esc(p.tag)}</div>
+          </div>
+        </div>
+        <div style="font-size:0.93rem;line-height:1.45;white-space:pre-wrap;">${esc(p.text)}</div>
+        ${mediaHTML}
+        <div class="reactions">
+          ${EMOJIS.map(e => `<button class="pill ${p.myReact===e?'active':''}" onclick="reactPost(${p.id},'${e}')">${e} ${p.reactions[e]||0}</button>`).join("")}
+          <button class="pill" onclick="toggleComments(${p.id})">💬 ${p.comments.length}</button>
+        </div>
+        <div class="comments" id="cmt-${p.id}">
+          ${p.comments.map(c => `<div class="comment-item"><strong>${esc(c.author)}:</strong> ${esc(c.text)}</div>`).join("")}
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input type="text" id="cmt-in-${p.id}" placeholder="Comentar..." onkeydown="if(event.key==='Enter')addComment(${p.id})" />
+            <button class="btn" onclick="addComment(${p.id})">OK</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderFeed() {
+    document.getElementById("feedList").innerHTML = state.posts.map(postCardHTML).join("");
+  }
+
+  function renderExplore() {
+    document.getElementById("exploreList").innerHTML = [...state.posts].reverse().map(postCardHTML).join("");
+  }
+
+  function renderChats() {
+    document.getElementById("chatList").innerHTML = contacts.map(c => `
+      <div class="chat-row" onclick="openRoom('${c.id}')">
+        <div style="position:relative;width:44px;height:44px;">
+          <div class="avatar" style="background:${c.color}">${c.init}</div>
+          <div class="dot"></div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;"><strong>${c.name}</strong><span style="font-size:0.72rem;color:var(--muted);">${c.time}</span></div>
+          <div style="font-size:0.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.last)}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function openRoom(id) {
+    activeContact = contacts.find(c => c.id === id);
+    replyTo = null;
+    document.getElementById("replyBanner").style.display = "none";
+    document.getElementById("roomTitle").textContent = activeContact.name;
+    renderRoomMsgs();
+    switchTab("room");
+  }
+
+  function renderRoomMsgs() {
+    const msgs = state.chats[activeContact.id] || [];
+    const box = document.getElementById("roomMsgs");
+    box.innerHTML = msgs.map(m => `
+      <div class="bubble ${m.dir}" onclick="setReply(${m.id})">
+        ${m.reply ? `<div class="reply-tag">${esc(m.reply)}</div>` : ""}
+        ${m.audio ? `<audio src="${m.audio}" controls style="max-width:220px;height:34px;"></audio>` : `<div>${esc(m.text)}</div>`}
+        <div class="meta-msg">${m.time} ${m.dir==="out"?(m.status||"✓✓"):""}</div>
+      </div>
+    `).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setReply(msgId) {
+    const m = (state.chats[activeContact.id] || []).find(x => x.id === msgId);
+    if (!m || m.audio) return;
+    replyTo = m.text;
+    const b = document.getElementById("replyBanner");
+    b.style.display = "block";
+    b.innerHTML = `Respondendo a: <strong>${esc(replyTo)}</strong> <button onclick="cancelReply()" style="margin-left:8px;background:none;border:none;color:var(--accent-2);cursor:pointer;">✕</button>`;
+  }
+
+  function cancelReply() {
+    replyTo = null;
+    document.getElementById("replyBanner").style.display = "none";
+  }
+
+  function showTyping() {
+    if (!activeContact) return;
+    const el = document.getElementById("typingIndicator");
+    el.textContent = `${activeContact.name} está digitando...`;
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.textContent = "", 1400);
+  }
+
+  function sendTextMsg() {
+    const inp = document.getElementById("msgInput");
+    const text = inp.value.trim();
+    if (!text || !activeContact) return;
+    const now = new Date().toTimeString().slice(0,5);
+    state.chats[activeContact.id].push({ id: Date.now(), dir: "out", text, reply: replyTo, time: now, status: "✓✓" });
+    activeContact.last = text;
+    activeContact.time = now;
+    inp.value = "";
+    cancelReply();
+    saveState();
+    renderRoomMsgs();
+    renderChats();
+  }
+
+  async function toggleRecord() {
+    const btn = document.getElementById("recBtn");
+    if (!recorder || recorder.state === "inactive") {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recorder = new MediaRecorder(stream);
+        chunks = [];
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const now = new Date().toTimeString().slice(0,5);
+            state.chats[activeContact.id].push({ id: Date.now(), dir: "out", audio: reader.result, time: now, status: "✓✓" });
+            activeContact.last = "🎙️ Áudio";
+            activeContact.time = now;
+            saveState();
+            renderRoomMsgs();
+            renderChats();
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        recorder.start();
+        btn.textContent = "⏹️";
+      } catch {
+        alert("Permissão de microfone indisponível neste contexto.");
+      }
+    } else {
+      recorder.stop();
+      btn.textContent = "🎙️";
+    }
+  }
+
+  function openStoryModal() { document.getElementById("storyModal").classList.add("open"); }
+  function closeStoryModal() { document.getElementById("storyModal").classList.remove("open"); }
+  function saveStory() {
+    const text = document.getElementById("storyText").value.trim();
+    if (!text) return;
+    state.stories.unshift({ author: state.user.name.split(" ")[0], text });
+    document.getElementById("storyText").value = "";
+    document.getElementById("storyImg").value = "";
+    closeStoryModal();
+    saveState();
+    renderStories();
+  }
+
+  function editProfile() {
+    const name = prompt("Seu nome:", state.user.name);
+    if (!name) return;
+    const bio = prompt("Sua bio:", state.user.bio) ?? state.user.bio;
+    state.user.name = name.trim();
+    state.user.bio = bio.trim();
+    syncProfile();
+    saveState();
+  }
+
+  function syncProfile() {
+    document.getElementById("profileName").textContent = state.user.name;
+    document.getElementById("profileBio").textContent = state.user.bio;
+    document.getElementById("profileAvatar").textContent = state.user.name[0] || "M";
+  }
+
+  function openSearch() {
+    const q = prompt("Buscar posts ou contatos:");
+    if (!q) return;
+    const matches = state.posts.filter(p => (p.text + p.author).toLowerCase().includes(q.toLowerCase()));
+    alert(matches.length ? `Encontrei ${matches.length} publicação(ões) com "${q}".` : `Nada encontrado para "${q}".`);
+  }
+
+  syncProfile();
+  renderStories();
+  renderFeed();
+  renderChats();
+</script>
+</body>
+</html>
