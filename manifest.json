@@ -1,0 +1,68 @@
+``json
+{
+  "shirts": [
+    {
+      "name": "Casaco Ouro",
+      "drawCode": "ctx.fillStyle='#eab308'; ctx.fillRect(w*0.25, h*0.48, w*0.5, h*0.4);"
+    },
+    {
+      "name": "Jaqueta Tech",
+      "drawCode": "ctx.fillStyle='#3b82f6'; ctx.beginPath(); ctx.moveTo(w*0.25, h*0.5); ctx.lineTo(w*0.75, h*0.5); ctx.lineTo(w*0.8, h*0.9); ctx.lineTo(w*0.2, h*0.9); ctx.closePath(); ctx.fill();"
+    },
+    {
+      "name": "Tee Minimal",
+      "drawCode": "ctx.fillStyle='#ffffff'; ctx.fillRect(w*0.3, h*0.5, w*0.4, h*0.35);"
+    }
+  ],
+  "bags": [
+    {
+      "name": "Bolsa Tiracolo",
+      "drawCode": "ctx.strokeStyle='#7c2d12'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(w*0.5, h*0.45); ctx.lineTo(w*0.65, h*0.7); ctx.stroke(); ctx.fillStyle='#a16207'; ctx.fillRect(w*0.6, h*0.65, w*0.12, h*0.12);"
+    },
+    {
+      "name": "Mochila Urbana",
+      "drawCode": "ctx.fillStyle='#1e293b'; ctx.fillRect(w*0.35, h*0.45, w*0.3, h*0.35);"
+    }
+  ],
+  "hair": [
+    {
+      "name": "Degradê Style",
+      "drawCode": "ctx.fillStyle='#0f172a'; ctx.beginPath(); ctx.arc(w*0.5, h*0.2, w*0.24, 0, Math.PI); ctx.fill();"
+    },
+    {
+      "name": "Corte Undercut",
+      "drawCode": "ctx.fillStyle='#334155'; ctx.fillRect(w*0.3, h*0.12, w*0.4, h*0.15);"
+    }
+  ],
+  "braids": [
+    {
+      "name": "Tranças Box Braids",
+      "drawCode": "ctx.strokeStyle='#1e293b'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(w*0.35, h*0.22); ctx.lineTo(w*0.25, h*0.5); ctx.moveTo(w*0.65, h*0.22); ctx.lineTo(w*0.75, h*0.5); ctx.stroke();"
+    },
+    {
+      "name": "Trança Nagô",
+      "drawCode": "ctx.strokeStyle='#0f172a'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(w*0.45, h*0.2); ctx.quadraticCurveTo(w*0.35, h*0.3, w*0.45, h*0.4); ctx.stroke();"
+    }
+  ],
+  "glasses": [
+    {
+      "name": "Óculos Cyber",
+      "drawCode": "ctx.fillStyle='#06b6d4'; ctx.fillRect(w*0.32, h*0.32, w*0.16, h*0.08); ctx.fillRect(w*0.52, h*0.32, w*0.16, h*0.08); ctx.beginPath(); ctx.moveTo(w*0.48, h*0.36); ctx.lineTo(w*0.52, h*0.36); ctx.strokeStyle='#06b6d4'; ctx.lineWidth=4; ctx.stroke();"
+    },
+    {
+      "name": "Óculos Sol VIP",
+      "drawCode": "ctx.fillStyle='#000000'; ctx.beginPath(); ctx.arc(w*0.4, h*0.34, w*0.09, 0, Math.PI*2); ctx.arc(w*0.6, h*0.34, w*0.09, 0, Math.PI*2); ctx.fill();"
+    }
+  ],
+  "headwear": [
+    {
+      "name": "Boné Snapback",
+      "drawCode": "ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.ellipse(w*0.5, h*0.22, w*0.22, w*0.15, 0, 0, Math.PI*2); ctx.fill(); ctx.fillRect(w*0.35, h*0.21, w*0.35, h*0.05);"
+    },
+    {
+      "name": "Coroa Aura",
+      "drawCode": "ctx.fillStyle='#eab308'; ctx.beginPath(); ctx.moveTo(w*0.35, h*0.22); ctx.lineTo(w*0.45, h*0.12); ctx.lineTo(w*0.5, h*0.22); ctx.lineTo(w*0.55, h*0.12); ctx.lineTo(w*0.65, h*0.22); ctx.fill();"
+    }
+  ]
+}
+```
